@@ -45,6 +45,35 @@ corresponds to, and what is and is not yet proved.
 \tableofcontents
 
 %======================================================================
+\section{Unified API architecture}
+\label{sec:unified-api-architecture}
+%======================================================================
+
+The project follows a mathlib-facing consolidation policy.  Reusable
+theorems should be stated at the deepest natural level: mathlib for
+general graph, order, measure, matrix, operator, Fourier, and topology
+API; thin shared satellites for large but still generic developments
+such as DLR specifications, Bochner--Minlos random fields, spectral
+measure theory, CCR domains, and Gaussian integration-by-parts; and
+\texttt{lattice-system} for graph-local many-body Hamiltonians, finite
+matrix Gibbs states, spin systems, Hubbard/CAR/Jordan--Wigner
+infrastructure, Marshall signs, and MBL-facing local Hamiltonian
+bridges.
+
+The first validation slice for this architecture is random
+graph-local finite-volume Hamiltonians for many-body localization:
+finite \texttt{SimpleGraph} locality, finite matrix Hamiltonians,
+measurable random fields or couplings, Hermitian spectral data, and
+support / boundary lemmas.  Infinite-volume DLR specifications enter
+only after the finite graph-local interfaces are stable, via the
+GibbsMeasure specification and kernel APIs rather than by duplicating
+Georgii-style theory in this repository.
+
+The public architecture note is
+\href{https://phasetr.github.io/lattice-system/unified-api-architecture/}
+{\texttt{docs/unified-api-architecture.md}}.
+
+%======================================================================
 \section{Graph-centric framework}
 %======================================================================
 
@@ -4022,7 +4051,7 @@ Let $n$ be a finite type and $A : \mathrm{Matrix}(n,n,\mathbb{R})$ be:
 
 \subsection{Non-negative max eigenvector (\texttt{exists\_nonneg\_eigenvec\_max})}
 
-\textbf{Statement (sorry).}
+\textbf{Statement.}
 There exists a maximum eigenvalue $\mu$ and a non-zero non-negative eigenvector
 $v : n \to \mathbb{R}$ satisfying $Av = \mu v$, $v \neq 0$,
 $v_i \geq 0$ for all $i$, and $\lambda_k \leq \mu$ for every eigenvalue $\lambda_k$.
@@ -4035,16 +4064,22 @@ Since $A_{ij} \geq 0$,
 \]
 so $w \cdot (Aw) \geq \mu\|w\|^2$.
 The Rayleigh quotient bound gives $w \cdot (Aw) \leq \mu\|w\|^2$, hence equality.
-By the eigenbasis expansion $w \cdot (Aw) = \sum_k \lambda_k c_k^2$ and
-$\|w\|^2 = \sum_k c_k^2$ where $c_k = \langle e_k, w\rangle$,
-equality forces $c_k = 0$ for $\lambda_k < \mu$, giving $Aw = \mu w$.
+The formal proof avoids relying on a fragile coordinate expansion as
+the final step.  It proves the Rayleigh upper bound using the
+Hermitian eigenbasis, forms the positive semidefinite residual
+$C = \mu I - A$, and uses
+\[
+  \langle w, Cw\rangle = 0,\qquad C \geq 0
+\]
+to conclude $Cw = 0$ by a positive-operator equality argument.  Hence
+$Aw = \mu w$.
 
 \textbf{Lean status.}
-The proof is \texttt{sorry}: the Rayleigh equality condition
-$\langle w, Aw\rangle = \mu\|w\|^2 \Rightarrow Aw = \mu w$
-requires computing $\langle w, Aw\rangle$ via the eigenbasis inner product,
-which is blocked by the \texttt{EuclideanSpace}/\texttt{n $\to$ $\mathbb{R}$} API gap in Mathlib.
-Tracked in Issue~\#405.
+The theorem is proved in \texttt{LatticeSystem/Math/PerronFrobenius.lean}.
+The reusable ingredients are the bridge from matrix quadratic forms to
+\texttt{toEuclideanLin}, the eigenbasis Rayleigh bound, positive
+semidefiniteness of $\mu I - A$, and the implication
+$C \geq 0$, $\langle w,Cw\rangle=0 \Rightarrow Cw=0$.
 
 \subsection{Collatz--Wielandt main results (\texttt{PerronFrobeniusMain})}
 \label{sec:pf-main}
@@ -4052,7 +4087,8 @@ Tracked in Issue~\#405.
 \emph{Source file:} \texttt{LatticeSystem/Math/PerronFrobeniusMain.lean}.
 
 \medskip
-The key results eliminating the sorry from \texttt{exists\_pos\_eigenvec\_max}.
+The key results providing the Collatz--Wielandt route used by the
+irreducible Perron--Frobenius application.
 
 \begin{itemize}
 \item \textbf{\texttt{pos\_of\_nonneg\_eigenvec}.}
@@ -4086,9 +4122,9 @@ $\exists\,\mu\,\exists\,v,\; Av = \mu v \;\land\; v \neq 0 \;\land\; \forall i,\
 
 \textbf{Proof.}
 Call \texttt{exists\_positive\_eigenvector\_of\_irreducible} directly.
-The sorry-bearing \texttt{exists\_nonneg\_eigenvec\_max} is bypassed entirely.
-(The sorry is retained in that function for documentation of the unresolved
-Rayleigh equality approach.)
+This is the main application path for irreducible nonnegative matrices;
+it does not need the symmetric Rayleigh route, although that auxiliary
+route is now also proved.
 
 \subsection{Uniqueness (\texttt{pos\_eigenvec\_unique})}
 
@@ -4114,8 +4150,8 @@ Lean name & Status & Notes \\
 \texttt{pos\_of\_nonneg\_eigenvec} & proved & PR C \\
 \texttt{exists\_positive\_eigenvector\_of\_primitive} & proved & PR C; Seneta \S1.2 \\
 \texttt{exists\_positive\_eigenvector\_of\_irreducible} & proved & PR C; Seneta \S1.2 \\
-\texttt{exists\_nonneg\_eigenvec\_max} & sorry & Rayleigh step; retained for docs \\
-\texttt{exists\_pos\_eigenvec\_max} & \textbf{sorry-free} & bypasses sorry via PR C \\
+\texttt{exists\_nonneg\_eigenvec\_max} & proved & symmetric nonneg Rayleigh route \\
+\texttt{exists\_pos\_eigenvec\_max} & proved & Collatz--Wielandt route via PR C \\
 \texttt{pos\_eigenvec\_unique} & proved & $r = \sup_i w_i/v_i$ \\
 \hline
 \end{tabular}

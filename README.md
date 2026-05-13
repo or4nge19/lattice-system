@@ -36,9 +36,11 @@ happy to coordinate accordingly.
 
 ## Formalization status
 
-All theorems are formally proved with **zero `sorry`**, and
-`lake build` produces **zero linter warnings** (Phase 4 milestone,
-2026-04-23).
+The source tree is maintained without intentional proof placeholders:
+public theorem clusters should be either fully proved or explicitly
+documented with their hypotheses and dependency boundaries. The default
+`lake build` target checks both `LatticeSystem` and
+`LatticeSystem.Tests` (see `lakefile.toml`).
 
 For the complete list of formalized theorems, the phase-by-phase
 progress table, and the primary textbook references used at each step,
@@ -71,6 +73,15 @@ to the repository.
 | File                  | Description                                       |
 |-----------------------|---------------------------------------------------|
 | `tex/proof-guide.tex` | Mathematical walkthrough of the formalized proofs |
+
+## Architecture
+
+The consolidation policy is documented in the
+[unified API architecture](https://phasetr.github.io/lattice-system/unified-api-architecture/).
+The short version is: build reusable theorem clusters at the deepest
+natural level, upstreaming to mathlib or shared satellites when the API
+is not model-specific, and keep `lattice-system` as the graph-local
+many-body proving ground.
 
 ## Related projects and references
 

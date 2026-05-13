@@ -50,6 +50,22 @@ respectively.
 | Thermodynamic limit (infinite graphs) | Long term, **major project goal** | Simon, Friedli-Velenik, Bratteli-Robinson |
 | Lattice QCD | Longest term | Aarts, Davies |
 
+## Unified API architecture
+
+The cross-repository consolidation policy is recorded in
+[Unified API architecture](unified-api-architecture.html).  It
+classifies reusable theorem clusters from mathlib, GibbsMeasure,
+SpinGlass `Common`, Bochner-Minlos / Gaussian-field developments,
+Perron-Frobenius work, spectral / CCR / Schwartz-domain APIs, and MBL
+as mathlib candidates, shared-satellite candidates, `lattice-system`
+substrate, or application-only material.
+
+The first validation slice is random graph-local finite-volume
+Hamiltonians for MBL: finite `SimpleGraph` locality, finite matrix
+Hamiltonians, measurable random fields or couplings, Hermitian spectral
+data, and support / boundary bridge lemmas, without prematurely
+duplicating the infinite-volume DLR specification layer.
+
 ## Refactoring conventions and review criteria
 
 A **single-source-of-truth document** for refactoring conventions
@@ -108,7 +124,8 @@ recommended replacement, and earliest-removal window.
 
 ## Formalized theorems
 
-All items below are formally proved with **zero `sorry`**. Full
+Items below are intended to be formally proved without intentional proof
+placeholders unless a theorem entry explicitly says otherwise. Full
 mathematical statements and proof sketches are in
 [`tex/proof-guide.tex`](https://github.com/phasetr/lattice-system/blob/main/tex/proof-guide.tex).
 
@@ -1189,7 +1206,10 @@ Systems*, §3.5, p. 89.
 ### Perron-Frobenius theorem (`Math/PerronFrobenius.lean`, `Math/PerronFrobeniusPrimitive.lean`, `Math/CollatzWielandt.lean`, `Math/PerronFrobeniusMain.lean`)
 
 Perron-Frobenius theorem for nonneg irreducible/primitive matrices (Issue #405, closed).
-The sorry in `exists_pos_eigenvec_max` is eliminated via the Collatz-Wielandt port (PRs A–C).
+The positive-eigenvector application uses the Collatz-Wielandt port
+(PRs A-C).  The auxiliary symmetric-nonnegative maximum-eigenvector
+route is also proved via the finite-dimensional spectral theorem and a
+positive-operator equality argument.
 
 | Lean name | Statement | File |
 |---|---|---|
@@ -1205,8 +1225,8 @@ The sorry in `exists_pos_eigenvec_max` is eliminated via the Collatz-Wielandt po
 | `PerronFrobeniusMain.pos_of_nonneg_eigenvec` | irreducible nonneg + `Av = μv`, `v ≥ 0`, `v ≠ 0` ⟹ `v > 0` (standard propagation argument) | `Math/PerronFrobeniusMain.lean` |
 | `PerronFrobeniusMain.exists_positive_eigenvector_of_primitive` | primitive nonneg ⟹ ∃ `r > 0`, `v > 0` with `Av = rv` (Seneta §1.2, pp. 27–28) | `Math/PerronFrobeniusMain.lean` |
 | `PerronFrobeniusMain.exists_positive_eigenvector_of_irreducible` | irreducible nonneg ⟹ ∃ `r > 0`, `v > 0` with `Av = rv` (Seneta §1.2, pp. 27–28) | `Math/PerronFrobeniusMain.lean` |
-| `exists_nonneg_eigenvec_max` | (**sorry**, retained for docs) symmetric nonneg max eigenvalue has nonneg eigenvector | `Math/PerronFrobenius.lean` |
-| `exists_pos_eigenvec_max` | (**sorry-free**) irreducible nonneg Hermitian ⟹ max eigenvalue has strictly positive eigenvector | `Math/PerronFrobenius.lean` |
+| `exists_nonneg_eigenvec_max` | symmetric nonneg max eigenvalue has nonneg eigenvector | `Math/PerronFrobenius.lean` |
+| `exists_pos_eigenvec_max` | irreducible nonneg Hermitian ⟹ max eigenvalue has strictly positive eigenvector | `Math/PerronFrobenius.lean` |
 | `pos_eigenvec_unique` | strictly positive eigenvector unique up to positive scalar | `Math/PerronFrobenius.lean` |
 
 References: E. Seneta, *Non-negative Matrices and Markov Chains* (3rd ed.), Springer 2006, §1.2 (pp. 27–28);
