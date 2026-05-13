@@ -29,10 +29,13 @@ flowchart TD
   sharedSubstrate --> latticeSystem["lattice-system: graph-local many-body systems"]
   sharedSubstrate --> gibbsMeasure["GibbsMeasure: DLR specifications"]
   sharedSubstrate --> spinGlass["SpinGlass Common and disorder APIs"]
+  sharedSubstrate --> lgt["LGT and Dobrushin mass-gap APIs"]
   sharedSubstrate --> spectralCCR["spectral, CCR, Schwartz-domain APIs"]
   latticeSystem --> mbl["MBL and random local Hamiltonians"]
   gibbsMeasure --> thermodynamic["thermodynamic and infinite-volume bridges"]
   spinGlass --> mbl
+  lgt --> thermodynamic
+  lgt --> mbl
   spectralCCR --> mbl
 ```
 
@@ -85,6 +88,92 @@ development:
 These APIs are the natural source for thermodynamic-limit and random
 field bridges.  They should not be duplicated inside finite matrix
 Gibbs code.
+
+### LGT, Dobrushin, and the Douglas repository family
+
+The external `lgt` repository is a lattice gauge theory development
+aimed at strong-coupling Yang-Mills mass-gap statements.  Its
+architecture is relevant here because it combines:
+
+- lattice geometry and finite-volume gauge-field configuration spaces;
+- Wilson action, Yang-Mills probability measures, and Gibbs
+  specifications;
+- DLR identities and Dobrushin-condition verification;
+- Dobrushin covariance/exponential-decay bounds supplied through a
+  `markov-semigroups` dependency;
+- bridge files connecting Dobrushin-style mass-gap arguments with
+  tensor-network or lattice-model certificates.
+
+The Michael Douglas repository family should therefore be treated as a
+first-class source of shared substrate, not merely as a remote
+reference.  In particular:
+
+- `lgt` contributes gauge/lattice Gibbs-specification architecture and
+  a working Dobrushin mass-gap assembly pattern;
+- `markov-semigroups` contributes the canonical place for abstract
+  Dirichlet forms, Poincare and log-Sobolev inequalities,
+  Bakry-Emery / Ornstein-Uhlenbeck semigroups, coupling theory,
+  Dobrushin uniqueness, covariance decay, Neumann-series correlation
+  bounds, Zegarlinski-style LSI, concentration, and finite-matrix
+  heat-kernel / diamagnetic estimates;
+- `gaussian-field`, `bochner`, and `OSforGFF` contribute Gaussian
+  random-field, characteristic-functional, nuclear-space, and
+  Bochner-Minlos infrastructure.
+
+The integration rule is the same as elsewhere: Dobrushin and
+semigroup/coupling theorems should live in a shared satellite or
+mathlib-facing layer; gauge-specific Wilson-action and plaquette
+geometry stays in `lgt`; spin/Hubbard graph-local Hamiltonians stay in
+`lattice-system`.
+
+### Bochner and Minlos
+
+The external `bochner` repository proves the two measure-existence
+theorems that should anchor the random-field side of this architecture:
+
+- Bochner's theorem for finite-dimensional real inner product spaces:
+  continuous positive-definite normalized functions are exactly
+  characteristic functions of unique probability measures;
+- Minlos' theorem for nuclear, separable locally convex spaces:
+  continuous positive-definite normalized functionals are exactly
+  characteristic functionals of unique probability measures on the
+  weak dual;
+- Hilbertian and Pietsch nuclearity interfaces, together with the
+  bridge from Pietsch-style nuclearity to the Hilbertian nuclearity
+  used by Minlos;
+- finite-dimensional marginals, projective families, Kolmogorov
+  extension, measurable modification to `WeakDual`, and uniqueness via
+  characteristic functionals.
+
+This is the natural home for generic existence of probability measures
+from characteristic functionals.  `lattice-system` should import or
+bridge to this layer when disorder or Euclidean-field limits become
+distribution-valued, but should not reprove Bochner-Minlos inside
+graph-local Hamiltonian files.
+
+### Gaussian-field
+
+The external `gaussian-field` repository should be treated as the
+concrete Gaussian random-field and Schwartz/nuclear implementation
+layer:
+
+- centered Gaussian measures on `WeakDual ℝ E` from a nuclear Frechet
+  test space `E` and a continuous linear map `T : E →L[ℝ] H`;
+- covariance, characteristic-functional identities, moment formulas,
+  Gaussian integration by parts, Wick recursion, support theorems,
+  hypercontractivity, and Gaussian measure uniqueness;
+- `DyninMityaginSpace` / `NuclearSpace` APIs, Schwartz nuclearity via
+  Hermite expansion, smooth-circle nuclearity via Fourier bases, and
+  completed nuclear tensor products;
+- lattice Gaussian fields, finite/infinite lattice site types, discrete
+  Laplacians, heat kernels, spectral covariance, FKG, and
+  lattice-continuum convergence.
+
+For `lattice-system`, this means Gaussian disorder and GFF-style
+continuum limits should enter through characteristic-functional and
+covariance-operator bridges, while finite graph-local matrix
+Hamiltonians remain independent of the full Gaussian-field stack until
+the random-field theorem actually needs it.
 
 ### SpinGlass Common
 
@@ -251,6 +340,7 @@ The public docs must distinguish:
 - local bridge lemmas that are temporary staging for mathlib or a
   satellite;
 - proof debt, if any.
+- undischarged hypotheses/assumptions that should (morally) be proved
 
 When a theorem crosses one of these boundaries, update `README.md`,
 `docs/index.md`, this page, and `tex/proof-guide.tex` in the same
