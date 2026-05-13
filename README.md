@@ -98,6 +98,9 @@ many-body proving ground.
 - [phasetr/ising-model](https://github.com/phasetr/ising-model) — Upstream project; this repository reuses its conventions and infrastructure.
 - [leanprover-community/physlib](https://github.com/leanprover-community/physlib) — A physics library in Lean 4.
 - [YaelDillies/gibbs-measure](https://github.com/YaelDillies/gibbs-measure) — Lean 4 formalization project on Gibbs measures (classical).
+- [mrdouglasny/bochner](https://github.com/mrdouglasny/bochner) — Bochner and Minlos theorem substrate.
+- [mrdouglasny/markov-semigroups](https://github.com/mrdouglasny/markov-semigroups) — Markov semigroups, Dobrushin uniqueness, covariance decay, and concentration substrate.
+- [mrdouglasny/gaussian-field](https://github.com/mrdouglasny/gaussian-field) — Gaussian measures on nuclear spaces, Schwartz nuclearity, Wick/GFF, and lattice-continuum Gaussian field substrate.
 
 ## Learning resources
 
