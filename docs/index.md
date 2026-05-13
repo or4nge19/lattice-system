@@ -55,10 +55,11 @@ respectively.
 The cross-repository consolidation policy is recorded in
 [Unified API architecture](unified-api-architecture.html).  It
 classifies reusable theorem clusters from mathlib, GibbsMeasure,
-SpinGlass `Common`, Bochner-Minlos / Gaussian-field developments,
-Perron-Frobenius work, spectral / CCR / Schwartz-domain APIs, and MBL
-as mathlib candidates, shared-satellite candidates, `lattice-system`
-substrate, or application-only material.
+SpinGlass `Common`, Bochner / Minlos, gaussian-field, LGT /
+markov-semigroups Dobrushin mass-gap work, Perron-Frobenius work,
+spectral / CCR / Schwartz-domain APIs, and MBL as mathlib candidates,
+shared-satellite candidates, `lattice-system` substrate, or
+application-only material.
 
 The first validation slice is random graph-local finite-volume
 Hamiltonians for MBL: finite `SimpleGraph` locality, finite matrix
